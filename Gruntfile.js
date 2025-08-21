@@ -18,9 +18,9 @@ module.exports = function (grunt) {
         pkg: pgk,
 
         watch: {
-            compass: {
+            sass: {
                 files: ['style/{,*/}*.{scss,sass}'],
-                tasks: ['compass']
+                tasks: ['sass:dev']
             },
             livereload: {
                 options: {
@@ -76,28 +76,20 @@ module.exports = function (grunt) {
                 }
             }
         },
-        compass: {
+        sass: {
             options: {
-                sassDir: 'style',
-                cssDir: '<%= cfg.tmp %>',
-                generatedImagesDir: '<%= cfg.tmp %>/image/generated',
-                imagesDir: 'assets/image/images',
-                javascriptsDir: 'src',
-                fontsDir: '<%= cfg.tmp %>/font',
-                httpImagesPath: '/image',
-                httpGeneratedImagesPath: '/image/generated',
-                httpFontsPath: '/font',
-                relativeAssets: false
+                implementation: require('sass'),
+                sourceMap: true,
+                includePaths: ['node_modules/compass-mixins/lib']
             },
             dev: {
-                options: {
-                    debugInfo: true
+                files: {
+                    '<%= cfg.tmp %>/gravit.css': 'style/gravit.scss'
                 }
             },
             build: {
-                options: {
-                    debugInfo: false,
-                    generatedImagesDir: '<%= cfg.build %>/source/image/generated'
+                files: {
+                    '<%= cfg.build %>/source/gravit.css': 'style/gravit.scss'
                 }
             }
         },
@@ -319,7 +311,8 @@ module.exports = function (grunt) {
             },
             html: ['<%= cfg.build %>/source/{,*/}*.html'],
             css: ['<%= cfg.build %>/source/{,*/}*.css']
-        },
+        }
+        /*,
         nodewebkit: {
             options: {
                 version: '0.10.1',
@@ -332,6 +325,7 @@ module.exports = function (grunt) {
             },
             src: '<%= cfg.build %>/system/**/*'
         }
+        */
     });
 
     // Private tasks
@@ -426,7 +420,7 @@ module.exports = function (grunt) {
     grunt.registerTask('dev', function (target) {
         grunt.task.run([
             'clean:dev',
-            'compass:dev',
+            'sass:dev',
             'copy:dev',
             'connect:livereload',
             'watch'
@@ -436,7 +430,7 @@ module.exports = function (grunt) {
     grunt.registerTask('test', function (target) {
         grunt.task.run([
             'clean:dev',
-            'compass:dev',
+            'sass:dev',
             'copy:dev',
             'connect:test',
             'mocha'
@@ -447,7 +441,7 @@ module.exports = function (grunt) {
         grunt.task.run([
             'clean:build',
             'useminPrepare',
-            'compass:build',
+            'sass:build',
             'concat',
             'cssmin',
             'uglify',
